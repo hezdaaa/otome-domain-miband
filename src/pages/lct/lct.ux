@@ -1,0 +1,334 @@
+<template>
+    <div class="page">
+    <img class="bcg" src="/common/bg/black.jpg"></img>
+
+        <scroll id="mainScroll" class="scroll" scroll-y="{{true}}">
+            <!-- 共通线 -->
+            <div class="page1" if="{{page === 1}}">
+                <div class="content1"><text class="mid1">共通线</text></div>
+                <div for="{{commonChapters}}" tid="line" class="content" onclick="loadStart($item.line)">
+                    <text class="mid">{{$item.label}}</text>
+                <text class="mid2">↓</text>
+                </div>
+                <text class="mid">◆</text><text class="mid2"></text>
+            </div>
+
+            <!-- 風莉线 -->
+            <div class="page1" if="{{page === 2}}">
+                <div class="content1"><text class="mid1">風莉</text></div>
+                <div for="{{route2Chapters}}" tid="line" class="content" onclick="loadStart($item.line)">
+                    <text class="mid">{{$item.label}}</text>
+                <text class="mid2">↓</text>
+                </div>
+                <text class="mid" onclick="loadStart(13591)">后日谈</text>
+                <text class="mid">◆</text><text class="mid2"></text>
+            </div>
+
+            <!-- 柚子线 -->
+            <div class="page1" if="{{page === 3}}">
+                <div class="content1"><text class="mid1">柚子</text></div>
+                <div for="{{route3Chapters}}" tid="line" class="content" onclick="loadStart($item.line)">
+                    <text class="mid">{{$item.label}}</text>
+                <text class="mid2">↓</text>
+                </div>
+                <text class="mid" onclick="loadStart(21897)">后日谈</text>
+                <text class="mid">◆</text><text class="mid2"></text>
+            </div>
+
+            <!-- ひなた线 -->
+            <div class="page1" if="{{page === 4}}">
+                <div class="content1"><text class="mid1">ひなた</text></div>
+                <div for="{{route4Chapters}}" tid="line" class="content" onclick="loadStart($item.line)">
+                    <text class="mid">{{$item.label}}</text>
+                <text class="mid2">↓</text>
+                </div>
+                <text class="mid" onclick="loadStart(29122)">后日谈</text>
+                <text class="mid">◆</text><text class="mid2"></text>
+            </div>
+
+</scroll>
+            <img class="bt" src="/common/bt.png"></img>
+            <img class="hd" src="/common/hd.png"></img>
+
+            <text class="title1">点击跳转至对应进度</text>
+            <div class="header">
+                <text class="title">流程图</text>
+            </div>
+        <img class="back-btn" src="/common/back.png" onclick="back"></img>
+        <img class="last-btn" src="/common/back.png" onclick="last"></img>
+        <img class="enter-btn" src="/common/go.png" onclick="enter"></img>
+
+        <!-- 页面切换遮罩（fx 风格横向布帘） -->
+        <div class="page-transition-mask" if="{{maskVisible}}" style="left: {{maskX}}px;">
+</div>
+    </div>
+</template>
+
+<script>
+import storage from '@system.storage'
+import { initMask, enterPage, goPage, goBack as navBack, resetNav } from '../../common/nav.js'
+
+export default {
+  "data": {
+    "maskVisible": false,
+    "maskX": 0,
+    "page": 1,
+    "commonChapters": [
+      {"line": 1, "label": "大小姐的秘密与序章"},
+      {"line": 517, "label": "开始的早晨"},
+      {"line": 949, "label": "转校第一天！"},
+      {"line": 1282, "label": "柚子的实际情况"},
+      {"line": 1742, "label": "试炼之刻来临"},
+      {"line": 2188, "label": "午饭和晚饭"},
+      {"line": 2505, "label": "帮助他人"},
+      {"line": 2901, "label": "朋友"},
+      {"line": 3279, "label": "星期日的购物"},
+      {"line": 3678, "label": "被称呼姐姐大人了"},
+      {"line": 3977, "label": "和大家一起学习！"},
+      {"line": 4451, "label": "擦肩而过"},
+      {"line": 4923, "label": "凑的烦恼"},
+      {"line": 5367, "label": "风莉的帮助"},
+      {"line": 5877, "label": "理所当然的、看不见的壁障"},
+      {"line": 6283, "label": "水鸟起飞"}
+    ],
+    "route2Chapters": [
+      {"line": 6704, "label": "风莉的感情"},
+      {"line": 6890, "label": "某日常"},
+      {"line": 7426, "label": "为难的人们"},
+      {"line": 7787, "label": "社团活动倍增计划"},
+      {"line": 8220, "label": "发现凑君！"},
+      {"line": 8613, "label": "风莉的真实"},
+      {"line": 9032, "label": "真正的事情"},
+      {"line": 9493, "label": "西园寺家的情况"},
+      {"line": 9797, "label": "给风莉的奖励"},
+      {"line": 10172, "label": "恋爱的存在方式"},
+      {"line": 10617, "label": "难以拒绝的凑"},
+      {"line": 11385, "label": "特大秘密新闻"},
+      {"line": 11725, "label": "在夜晚的学园"},
+      {"line": 12356, "label": "崩溃的心"},
+      {"line": 12686, "label": "我们的心情"},
+      {"line": 13108, "label": "对决时刻"},
+      {"line": 13432, "label": "风莉·尾声"},
+      {"line": 13671, "label": "奶奶的散装寿司"},
+      {"line": 13725, "label": "泳衣的序章"},
+      {"line": 13798, "label": "在跳蚤市场"},
+      {"line": 13875, "label": "恋人初夜"},
+      {"line": 13946, "label": "早安，凑"},
+      {"line": 14388, "label": "襲われた湊くん・風莉視点"}
+    ],
+    "route3Chapters": [
+      {"line": 14877, "label": "你的归宿"},
+      {"line": 15086, "label": "美结的留宿"},
+      {"line": 15459, "label": "欢迎来到新闻部"},
+      {"line": 15913, "label": "活捉偷拍犯！"},
+      {"line": 16285, "label": "赤果的好奇心"},
+      {"line": 16650, "label": "凑君攻略计划"},
+      {"line": 16980, "label": "柚子的花嫁修行"},
+      {"line": 17504, "label": "凑君的教育方针"},
+      {"line": 17786, "label": "奉献的感情"},
+      {"line": 18634, "label": "秘密情侣"},
+      {"line": 19093, "label": "强词夺理和本能的尽头"},
+      {"line": 19673, "label": "风莉在看"},
+      {"line": 19972, "label": "大小姐的责任和义务"},
+      {"line": 20648, "label": "恋爱和友情"},
+      {"line": 21063, "label": "柚子的忧虑"},
+      {"line": 21401, "label": "在贵船家"},
+      {"line": 21737, "label": "柚子·尾声"},
+      {"line": 22011, "label": "Ｎｏ．１！"},
+      {"line": 22077, "label": "凑君的撸管缘由"},
+      {"line": 22129, "label": "头带胖次队！"},
+      {"line": 22199, "label": "两个坏孩子"}
+    ],
+    "route4Chapters": [
+      {"line": 22695, "label": "想要一起玩"},
+      {"line": 22836, "label": "东方将军的战斗"},
+      {"line": 23217, "label": "放学的狙击"},
+      {"line": 23544, "label": "老师和前辈的爱操心"},
+      {"line": 23948, "label": "淡淡摇曳着的忧虑"},
+      {"line": 24304, "label": "百合色的口唇期"},
+      {"line": 24659, "label": "禁断的治疗法"},
+      {"line": 25092, "label": "迫近而来的决断"},
+      {"line": 25576, "label": "东方将军的决意"},
+      {"line": 26185, "label": "一直、更加的靠近"},
+      {"line": 26592, "label": "姐姐大人是花心大萝卜？"},
+      {"line": 27096, "label": "魔王军的休息日"},
+      {"line": 27583, "label": "评论会之日"},
+      {"line": 28051, "label": "日向大小姐的日常"},
+      {"line": 28263, "label": "擦身而过的感情"},
+      {"line": 28585, "label": "孤高的两人"},
+      {"line": 28974, "label": "日向·尾声"},
+      {"line": 29193, "label": "新的外号"},
+      {"line": 29244, "label": "撒娇将军"},
+      {"line": 29316, "label": "姐姐大人的大男子主义"},
+      {"line": 29375, "label": "侍奉魔王大人"}
+    ],
+  },
+    async loadStart(a) {
+    try {
+        await new Promise((resolve, reject) => {
+            storage.set({
+                key: 'readProgress',
+                value: a.toString(),          // 直接用字符串即可
+                success: resolve,
+                fail: reject
+            });
+        });
+        console.log('进度设置成功');
+        goPage(this, 'pages/detail');
+    } catch (error) {
+        console.error('进度设置失败:', error);
+    }
+    },
+    onInit() {
+        initMask(this);
+    },
+
+    onShow() {
+        enterPage(this);
+    },
+    onHide() {
+        resetNav(this);
+    },
+    back(){
+        navBack(this);
+    },
+    last() {
+        if (this.page > 1) {
+            this.page -= 1;
+        } else {
+            this.page = 4;
+        }
+    },
+    enter() {
+        if (this.page < 4) {
+            this.page += 1;
+        } else {
+            this.page = 1;
+        }
+    },
+};
+</script>
+
+<style>
+.page {
+    background-color: #bbbbbb;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    position: relative;
+}
+/* 页面切换遮罩（fx 风格横向布帘） */
+.page-transition-mask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 336px;
+    height: 480px;
+    background-color: #000000;
+    z-index: 3000;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+.page1 {
+    background-color: #ffffff00;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding:10px;
+}
+.bcg{
+    position: absolute;
+    width: 336px;
+    height: 480px;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+.mid {
+    font-size: 24px;
+    color: #000;
+    background-color: rgba(255, 255, 255, 0.726);
+    width: 250px;
+    border-radius: 15px;
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    text-align: center;
+}
+.mid1{
+  font-size: 35px;
+  color: #ffffff;
+  font-weight: 800;
+}
+.mid2{
+  font-size: 35px;
+  color: rgba(255, 255, 255, 0.726);
+  font-weight: 800;
+}
+.bt{
+    position: absolute;
+    bottom: 0;
+}
+.hd{
+    position: absolute;
+    top: 0;
+}
+.header {
+    position: absolute;
+    top:0px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin: 20px;
+}
+.scroll{
+    background-color: #ffffff00;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    flex:1;
+}
+.title {
+    font-size: 36px;
+    color: #ebebeb;
+    font-weight: bold;
+}
+.title1 {
+    bottom: 5px;
+    position: absolute;
+    font-size: 22px;
+    color: #757575;
+    font-weight: bold;
+}
+.back-btn {
+    position:absolute;
+    left:15px;
+    top: 15px;
+}
+.last-btn {
+    position: absolute;
+    left: 15px;
+    bottom: 15px;
+}
+.enter-btn {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+}
+.content {
+    flex-direction: column;
+    align-items: center;
+}
+.content1{
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0.315);
+    border-radius: 15px;
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    margin-top:75px;
+    margin-bottom:15px;
+}
+</style>
