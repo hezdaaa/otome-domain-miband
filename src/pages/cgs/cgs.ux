@@ -1,6 +1,6 @@
 <template>
     <div class="page">
-        <img class="bcg" src="/common/bg/空_青空.jpg" />
+        <img class="bcg" src="/common/bg/black.jpg" />
         <img class="bt" src="/common/bt.png" />
         <img class="hd" src="/common/hd.png" />
 

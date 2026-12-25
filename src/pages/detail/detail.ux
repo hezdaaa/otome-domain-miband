@@ -203,7 +203,7 @@ export default {
     contrlcenterShow: false,
     
     // 图片资源
-    currentBackground: "/common/bg/空_青空.jpg",
+    currentBackground: "/common/bg/black.jpg",
     nextBackground: "",
     showNextBackground: false,
     characterimg: "",
@@ -1818,7 +1818,7 @@ finishAnimation() {
   // 返回主页：清栈重建 index，新首页 initMask 能保证动画首帧被盖住。
   indexRoute(){ this.stopAutoplay(); this.stopQuickGo(); this.stopQuickBack(); replaceRoot(this, 'pages/index'); },
   pageloading(){
-    this.currentBackground = "/common/bg/空_青空.jpg";
+    this.currentBackground = "/common/bg/black.jpg";
     this.currentBackgroundScaleClass = 'bg-scale-1';
     // 读档时强制重建立绘元素，别让存档页残留的立绘节点带着旧尺寸过渡过来
     this.lastCharacterRef = '';

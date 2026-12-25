@@ -6,7 +6,8 @@ export default {
   // 不能依赖 globalThis 跨页面共享，否则新页面首帧会先露白再盖上黑罩。
   navState: {
     anim: null,
-    dir: ''
+    dir: '',
+    titleBg: null
   },
 
   onCreate() {

@@ -2,7 +2,7 @@
 
   <div class="page" onswipe="loadpageProccess">
 
-    <image class="background" src="/common/title_bg.jpg"  if="{{uishow}}"></image>
+    <image class="background" src="{{bg}}"  if="{{uishow}}"></image>
     <image class="logo" src="deactivelogo.png" if="{{uishow}}"></image>
 
     <image class="about" src="info.png" onclick="about" if="{{uishow}}"></image>
@@ -18,6 +18,7 @@
 
     </div>
 
+    <image class="reset" src="/common/reset.png" onclick="reset" if="{{uishow}}"></image>
     <image class="back" src="/common/go.png" onclick="die" if="{{uishow}}"></image>
     <div class="page1" if="{{loadShow}}">
       <text class="load" onclick="unloadProccess">返回</text>
@@ -61,7 +62,14 @@ export default {
   maxSaveSlots: 100, // 最大存档位数量
   loadShow: false,
   loading:false,
-  // 老 gal 无首页背景轮播：只保留固定 title_bg.jpg
+  bgIndex:0,
+  bgList:[
+    '/common/title_bg0.jpg',
+    '/common/title_bg1.jpg',
+    '/common/title_bg2.jpg',
+    '/common/title_bg3.jpg',
+  ],
+  bg:'/common/title_bg0.jpg',
   // 避免重复执行初次检查的标志
   firstLaunchChecked: false,
 },
@@ -73,11 +81,57 @@ export default {
   },
   onInit() {
       initMask(this);
+      const nav = this.$app && this.$app.$def && this.$app.$def.navState;
+      if (nav && typeof nav.titleBg === 'number' && nav.titleBg >= 0 && nav.titleBg < this.bgList.length) {
+        this.bgIndex = nav.titleBg;
+        this.bg = this.bgList[this.bgIndex];
+      }
+  },
+
+  syncTitleBgCache() {
+      const nav = this.$app && this.$app.$def && this.$app.$def.navState;
+      if (nav) nav.titleBg = this.bgIndex;
+  },
+
+  // 重开按钮：切换首页标题背景（循环）
+  reset() {
+    this.bgIndex = (this.bgIndex + 1) % this.bgList.length;
+    this.updateBackground();
+    storage.set({
+      key: 'bg',
+      value: String(this.bgIndex),
+      success: () => {},
+      fail: () => {}
+    });
+  },
+
+  updateBackground(){
+    const index = this.bgIndex % this.bgList.length;
+    this.bg = this.bgList[index];
   },
 
   async onShow(){
     // 检查是否为初次启动，并自动跳转 about 页面（仅执行一次）
     this.checkFirstLaunch();
+
+    // 读取保存的标题背景索引
+    storage.get({
+      key: 'bg',
+      success: (data) => {
+        const savedIndex = parseInt(data);
+        if (!isNaN(savedIndex) && savedIndex >= 0 && savedIndex < this.bgList.length) {
+          this.bgIndex = savedIndex;
+        } else {
+          this.bgIndex = 0;
+        }
+        this.updateBackground();
+        this.syncTitleBgCache();
+      },
+      fail: () => {
+        this.updateBackground();
+        this.syncTitleBgCache();
+      }
+    });
 
     // 读取当前阅读进度
     storage.get({
@@ -298,13 +352,13 @@ export default {
   position: absolute;
 }
 .group-1{
-  top:125px;
+  top:80px;
   flex-direction: column;
   width: 80%;
 }
 .mid{
-  margin-bottom:5px;
-  font-size: 30px;
+  margin-bottom:10px;
+  font-size: 35px;
   color: #000;
   font-weight: 800;
 }
