@@ -19,7 +19,7 @@
     
     <!-- 立绘图层（实时拼装：身体 + 表情）
          与正常版一致的写法：char-wrap 定位身体，表情相对身体左上角定位 -->
-    <div class="character-container" if="{{characterimg && !cgimg && !sdimg}}">
+    <div class="character-container" if="{{characterimg && !cgimg && (!sdLayers || sdLayers.length === 0)}}">
       <div class="char-wrap" style="left: {{bodyLeft}}px; top: {{bodyTop}}px; width: {{bodyPixelW}}px; height: {{bodyPixelH}}px;">
         <image class="characterimg" if="{{bodyEpoch > -1}}"
                src="{{characterimg}}"
@@ -36,16 +36,13 @@
            onerror="onImageError('cgimg', cgimgF)"></image>
     <!-- 动画期间预解码下一页透明叠层，纯黑时再换 -->
     <image class="cgimg-preload" src="{{nextCgImg}}" if="{{nextCgImg}}"></image>
-    <!-- SD 小人：底座 + 叠加层（场景里常同时出现两人） -->
-    <div class="sd-container" if="{{sdimg || sd0img}}">
-      <image class="sdimg" src="{{sd0img}}" if="{{sd0img}}"
-             onerror="onImageError('sd0', sd0img)"></image>
-      <image class="sdimg" src="{{sdimg}}"
-             onerror="onImageError('sd', sdimg)"></image>
+    <!-- SD 分层（实时合成）：sdl 数组按底→顶，DOM 顺序即叠放顺序，无需 z-index 计算 -->
+    <div class="sd-container" if="{{sdLayers && sdLayers.length > 0}}">
+      <image class="sdimg" for="{{(index, item) in sdLayers}}" src="{{item}}"
+             onerror="onImageError('sd', item)"></image>
     </div>
-    <!-- 动画期间预解码新 SD，避免黑场后新图还没加载出来 -->
-    <image class="sd-preload" src="{{nextSd}}" if="{{nextSd}}"></image>
-    <image class="sd-preload" src="{{nextSd0}}" if="{{nextSd0}}"></image>
+    <!-- 动画期间预解码新 SD 层，避免黑场后新图还没加载出来 -->
+    <image class="sd-preload" for="{{(index, item) in nextSdLayers}}" src="{{item}}"></image>
 
     <!-- 对话框（结局时隐藏）
          条件必须返回普通运算符比较：写成 "===" 时开头的冒号+等号会被模板解析成
@@ -210,10 +207,8 @@ export default {
     cgimg: "",
     nextCg: "",
     showNextCg: false,
-    sdimg: "",
-    sd0img: "",
-    nextSd: "",
-    nextSd0: "",
+    sdLayers: [],
+    nextSdLayers: [],
     cgimgF: "",
     avTag: false,  // ANOTHER VIEW 字幕条（原作 bar1/bar2），左上角文字标记
     nextCgImg: "",
@@ -352,10 +347,11 @@ export default {
         if (this.characterimg === url) this.characterimg = '';
         break;
       case 'sd':
-        if (this.sdimg === url) this.sdimg = '';
-        break;
-      case 'sd0':
-        if (this.sd0img === url) this.sd0img = '';
+        // SD 分层（数组）：移除加载失败的层
+        if (this.sdLayers) {
+          const idx = this.sdLayers.indexOf(url);
+          if (idx >= 0) this.sdLayers = this.sdLayers.filter((x, i) => i !== idx);
+        }
         break;
       case 'cgimg':
         if (this.cgimgF === url) this.cgimgF = '';
@@ -568,8 +564,7 @@ export default {
     this.animationNext = next;
     this.animatingProgressId = progressId;
     this.isAnimating = true;
-    this.nextSd = '';
-    this.nextSd0 = '';
+    this.nextSdLayers = [];
     this.nextCgImg = '';
     this.animationSwapped = true;
     this.animHideBoard = true;
@@ -605,8 +600,7 @@ export default {
     this.isAnimating = true;
     this.animationStartAt = Date.now();
     this.animationSwapped = false;
-    this.nextSd = next.sd || '';
-    this.nextSd0 = next.sd0 || '';
+    this.nextSdLayers = next.sdLayers || [];
     this.nextCgImg = next.cgimg || '';
     this.animationBlackShown = false;
     this.animationBlackAt = 0;
@@ -667,8 +661,8 @@ export default {
     // 背景没变（继承上一页）时也要更新缩放类，否则 blur 页切换不会生效
     this.currentBackgroundScaleClass = n.scaleClass || 'bg-scale-1';
     this.cgimg = n.cg || '';
-    if (this.sdimg !== (n.sd || '')) this.sdimg = n.sd || '';
-    if (this.sd0img !== (n.sd0 || '')) this.sd0img = n.sd0 || '';
+    const newSd = n.sdLayers || [];
+    if (JSON.stringify(this.sdLayers) !== JSON.stringify(newSd)) this.sdLayers = newSd;
     if (this.cgimgF !== (n.cgimg || '')) this.cgimgF = n.cgimg || '';
     this.avTag = !!n.av;
     if (n.sprite) {
@@ -716,8 +710,7 @@ export default {
     this.animationSwapAt = 0;
     this.animHideBoard = false;
     this.animationNext = null;
-    this.nextSd = '';
-    this.nextSd0 = '';
+    this.nextSdLayers = [];
     this.nextCgImg = '';
     this.animationChoiceScript = null;
     this.animationChoiceProgressId = null;
@@ -736,8 +729,7 @@ finishAnimation() {
   this.animationSwapAt = 0;
   this.animHideBoard = false;
   this.animationNext = null;
-  this.nextSd = '';
-  this.nextSd0 = '';
+  this.nextSdLayers = [];
   this.nextCgImg = '';
   this.animationChoiceScript = null;
   this.animationChoiceProgressId = null;
@@ -955,14 +947,11 @@ finishAnimation() {
     this.updateFieldIfChanged('currentBackgroundScaleClass', backgroundScaleClass);
     this.updateImageIfNeeded('cgimg', script.cg || "", 'cg');
     // SD 图层同样需要更新，否则快进/快退经过 SD 页会残留上一张
-    this.nextSd = '';
-    this.nextSd0 = '';
+    this.nextSdLayers = [];
     this.nextCgImg = '';
     this.avTag = !!script.av;
-    const newSd = script.sd || "";
-    if (this.sdimg !== newSd) this.sdimg = newSd;
-    const newSd0 = script.sd0 || "";
-    if (this.sd0img !== newSd0) this.sd0img = newSd0;
+    const newSd = script.sdLayers || [];
+    if (JSON.stringify(this.sdLayers) !== JSON.stringify(newSd)) this.sdLayers = newSd;
     const newCgImg = script.cgimg || "";
     if (this.cgimgF !== newCgImg) this.cgimgF = newCgImg;
     // 直接应用立绘（实时拼装）
@@ -1252,10 +1241,8 @@ finishAnimation() {
     this.cgimg = '';
     this.characterimg = '';
     this.faceimg = '';
-    this.sdimg = '';
-    this.sd0img = '';
-    this.nextSd = '';
-    this.nextSd0 = '';
+    this.sdLayers = [];
+    this.nextSdLayers = [];
     this.nextCgImg = '';
     this.cgimgF = '';
   },
@@ -1509,15 +1496,13 @@ finishAnimation() {
       const newContect = script.text || "";
       let newCg = script.cg || "";
       const newCharacterImg = script.character || "";
-      let newSd = script.sd || "";
-      let newSd0 = script.sd0 || "";
+      let newSd = script.sdLayers || [];
       let newCgImg = script.cgimg || "";
       // 选项页: 背景/cg/sd 继承上一页
       if (script.choose) {
         if (!newBackground) newBackground = this.currentBackground;
         if (!newCg) newCg = this.cgimg;
-        if (!newSd) newSd = this.sdimg;
-        if (!newSd0) newSd0 = this.sd0img;
+        if (!newSd || newSd.length === 0) newSd = this.sdLayers;
         if (!newCgImg) newCgImg = this.cgimgF;
       }
 
@@ -1549,8 +1534,7 @@ finishAnimation() {
       const nextSnapshot = {
         background: newBackground,
         cg: newCg,
-        sd: newSd,
-        sd0: newSd0,
+        sdLayers: newSd,
         cgimg: newCgImg,
         av: !!script.av,
         sprite: nextSprite,
@@ -1570,8 +1554,7 @@ finishAnimation() {
           this.startBackgroundAnimation({
             background: newBackground,
             cg: newCg,
-            sd: newSd,
-            sd0: newSd0,
+            sdLayers: newSd,
             cgimg: newCgImg,
             av: !!script.av,
             sprite: nextSprite,
@@ -1586,8 +1569,7 @@ finishAnimation() {
           this.animationChoiceProgressId = progressId;
       } else {
           // 非动画分支：直接应用立绘（使用 applyCharacter 更新界面）
-          this.nextSd = '';
-          this.nextSd0 = '';
+          this.nextSdLayers = [];
           this.nextCgImg = '';
           this.applyCharacter(newCharacterImg, false, script.cs);
           this.avTag = !!script.av;
@@ -1595,8 +1577,7 @@ finishAnimation() {
           this.updateFieldIfChanged('currentBackgroundScaleClass', backgroundScaleClass);
           this.updateImageIfNeeded('cgimg', newCg, 'cg');
           if (this.cgimgF !== newCgImg) this.cgimgF = newCgImg;
-          if (this.sdimg !== newSd) this.sdimg = newSd;
-          if (this.sd0img !== newSd0) this.sd0img = newSd0;
+          if (JSON.stringify(this.sdLayers) !== JSON.stringify(newSd)) this.sdLayers = newSd;
           // 确保立绘已经应用
           this.updateImageIfNeeded('characterimg', this.characterimg, 'character');
           this.character = newCharacter;
@@ -1754,7 +1735,7 @@ finishAnimation() {
     this.startBackgroundAnimation({
       background: '/common/bg/画面_白.jpg',
       cg: '',
-      sd: '',
+      sdLayers: [],
       sprite: null,
       characterRef: '',
       zoom: 100,
@@ -1827,7 +1808,7 @@ finishAnimation() {
     this.clearSprite();
     this.cgimg = "";
     this.cgimgF = "";
-    this.sd0img = "";
+    this.sdLayers = [];
     this.displayText = "......加载中......";
     this.displayCharacter = " ";
     this.currentTextFontSize = this.fontSize;
@@ -2021,7 +2002,6 @@ finishAnimation() {
   top: 0;
   width: 336px;
   height: 480px;
-  z-index: 4;
 }
 
 /* 预加载占位图：必须实际挂载才会触发解码，尺寸缩到 1px 避免占画面 */

@@ -1,6 +1,6 @@
 <template>
     <div class="page">
-    <img class="bcg" src="/common/bg/black.jpg"></img>
+    <img class="bcg" src="/common/bg/bg101b.jpg"></img>
 
         <scroll id="mainScroll" class="scroll" scroll-y="{{true}}">
             <!-- 共通线 -->

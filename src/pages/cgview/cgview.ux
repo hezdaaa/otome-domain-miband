@@ -1,6 +1,6 @@
 <template>
     <div class="page">
-        <img class="bcg" src="/common/bg/black.jpg" />
+        <img class="bcg" src="/common/bg/bg101b.jpg" />
 
         <!-- 初始 currentCG 为空：不渲染 image，否则空 src 会触发 onerror，
              重试定时器可能在 CG 加载成功后又把 src 清空，留下黑底感叹号占位符 -->

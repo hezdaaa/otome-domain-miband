@@ -1,0 +1,50 @@
+🔷 [01-01 13:02:28] [toolkit]: start build:  {
+  "projectPath": "E:\\HP\\Documents\\1\\gal\\重制\\少女领域",
+  "options": {
+    "sourceRoot": "./src",
+    "signRoot": "./sign",
+    "releasePath": "./dist",
+    "outputPath": "./build",
+    "enableJsc": false,
+    "enableProtobuf": false,
+    "enableE2e": false,
+    "enableStats": false,
+    "optimizeCssAttr": false,
+    "completeFeature": false,
+    "dropConsole": false,
+    "mode": "production"
+  },
+  "watch": false,
+  "node": "v22.17.1",
+  "platform": "win32",
+  "arch": "x64",
+  "toolkit": "2.0.5"
+}
+🟠 [01-01 13:02:36] [toolkit]: E:\HP\Documents\1\gal\重制\少女领域\src\pages\afterstory\afterstory.ux:13:24 [onload] unsupport event (Reference: https://iot.mi.com/vela/quickapp/zh/components//img.html#事件)
+🟠 [01-01 13:02:36] [toolkit]: E:\HP\Documents\1\gal\重制\少女领域\src\pages\cgview\cgview.ux:8:16 [onload] unsupport event (Reference: https://iot.mi.com/vela/quickapp/zh/components//img.html#事件)
+🟠 [01-01 13:02:36] [toolkit]: E:\HP\Documents\1\gal\重制\少女领域\src\pages\cgview\cgview.ux:125:15 'e' is defined but never used.
+🟠 [01-01 13:02:37] [toolkit]: src/pages/detail/detail.ux:2128 ### StyleToTypescript ### Selector type unsupport Descendant Selector
+🟠 [01-01 13:02:37] [toolkit]: src/pages/detail/detail.ux:2129 ### StyleToTypescript ### Selector type unsupport Descendant Selector
+🟠 [01-01 13:02:37] [toolkit]: src/pages/detail/detail.ux:2130 ### StyleToTypescript ### Selector type unsupport Descendant Selector
+🟠 [01-01 13:02:37] [toolkit]: E:\HP\Documents\1\gal\重制\少女领域\src\pages\detail\detail.ux:165:10 'punctuationBeats' is defined but never used.
+🟠 [01-01 13:02:37] [toolkit]: E:\HP\Documents\1\gal\重制\少女领域\src\pages\detail\detail.ux:170:7 'ANIMATION_TOTAL_MS' is assigned a value but never used.
+🟠 [01-01 13:02:37] [toolkit]: E:\HP\Documents\1\gal\重制\少女领域\src\pages\detail\detail.ux:1268:21 'firstBoot' is defined but never used.
+🟠 [01-01 13:02:38] [toolkit]: E:\HP\Documents\1\gal\重制\少女领域\src\pages\lhview\lhview.ux:10:24 [onload] unsupport event (Reference: https://iot.mi.com/vela/quickapp/zh/components//img.html#事件)
+🔷 [01-01 13:02:38] [toolkit]: afterCompile: undefined
+🔷 [01-01 13:02:38] [toolkit]: afterCompile: Create a soft link to the node_modules folder
+🔷 [01-01 13:02:38] [toolkit]: afterCompile: Compile javascript project
+🔷 [01-01 13:02:38] [toolkit]: webpack complete
+🔷 [01-01 13:02:38] [toolkit]: afterCompile: Copy resource files
+🔷 [01-01 13:02:45] [toolkit]: afterCompile: Compress resource files
+🔷 [01-01 13:02:45] [toolkit]: afterCompile: Generate jsc bytecode
+🔷 [01-01 13:02:45] [toolkit]: afterCompile: Generate protobuf json
+🔷 [01-01 13:02:45] [toolkit]: afterCompile: compile lite card
+🔷 [01-01 13:02:45] [toolkit]: afterCompile: Package the project into an RPK file
+🔷 [01-01 13:02:47] [toolkit]: privatekeyPath is  E:\HP\Documents\1\gal\重制\.temp_少女领域\sign\private.pem 
+certificatePath is  E:\HP\Documents\1\gal\重制\.temp_少女领域\sign\certificate.pem
+✅ [01-01 13:02:49] [toolkit]: Project build and generate files：E:\HP\Documents\1\gal\重制\.temp_少女领域\dist\com.loli.release.1.1.1.rpk
+🔷 [01-01 13:02:49] [toolkit]: afterCompile: Generate diff json
+🔷 [01-01 13:02:49] [toolkit]: afterCompile: Migrate temporary project
+🔷 [01-01 13:02:50] [toolkit]: afterCompile: Check resource
+✅ [01-01 13:02:50] [toolkit]: build success: 21435ms
+🟠 [01-01 13:02:50] [toolkit]: please use AIoT-IDE: https://iot.mi.com/vela/quickapp/zh/guide/start/use-ide.html

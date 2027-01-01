@@ -280,11 +280,12 @@ export default class GameEngine {
       id: progressId,
       background: script.b ? `/common/bg/${script.b}.jpg` : "",
       // 有 CG/SD 图层时隐藏立绘
-      character: (!script.cg && !script.sd && script.c) || "",  // c字段原值，由播放器解析为立绘图
+      character: (!script.cg && !(script.sdl && script.sdl.length) && script.c) || "",  // c字段原值，由播放器解析为立绘图
       cg: script.cg ? `/common/evig/${script.cg}` : "",
-      // SD 引用不带扩展名（磁盘上是 sdNNNNNN.png）；sd0 = 第二人，cgimg = 透明叠层
-      sd: script.sd ? `/common/evig/${script.sd.replace(/\.png$/i, '')}.png` : "",
-      sd0: script.sd0 ? `/common/evig/${script.sd0.replace(/\.png$/i, '')}.png` : "",
+      // SD 分层（实时合成）：sdl = [底层文件名, …, 顶层文件名]（按原作 zpos 底→顶），
+      // 播放器用 for 循环逐层叠放；无分层时为空数组
+      sdl: script.sdl ? (script.sdl || []).map(x => `/common/evig/${x.replace(/\.png$/i, '')}.png`) : [],
+      sdLayers: script.sdl ? (script.sdl || []).map(x => `/common/evig/${x.replace(/\.png$/i, '')}.png`) : [],
       cgimg: script.cgimg ? `/common/evig/${script.cgimg.replace(/\.png$/i, '')}.png` : "",
       speaker: script.s || "",
       text: script.t || "",

@@ -352,7 +352,7 @@ export default {
   position: absolute;
 }
 .group-1{
-  top:80px;
+  top:90px;
   flex-direction: column;
   width: 80%;
 }
